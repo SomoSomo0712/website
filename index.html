@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PORTFOLIO — Visual Perception, Film & Cognitive Art</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&family=Noto+Sans+JP:wght@300;400;500&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #040406;
+      --bg-surface: rgba(12, 13, 18, 0.72);
+      --bg-surface-hover: rgba(22, 24, 34, 0.85);
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text-primary: #f2f2f5;
+      --text-secondary: #989aa6;
+      --text-muted: #585b68;
+      --accent-synapse: #7dd3fc;
+      --accent-gold: #e2c992;
+      --font-serif: 'Cormorant Garamond', 'Shippori Mincho', serif;
+      --font-sans: 'Inter', 'Noto Sans JP', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      line-height: 1.75;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Generative Neural Canvas */
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle Film Grain & Vignette */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(3, 3, 5, 0.78) 100%);
+    }
+
+    /* Architectural Frame Lines */
+    .layout-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1320px;
+      margin: 0 auto;
+      min-height: 100vh;
+      border-left: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.35rem 2.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(4, 4, 6, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      cursor: pointer;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      letter-spacing: 0.14em;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 2.2rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.8rem;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0.4rem 0;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--text-primary);
+    }
+
+    .nav-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--text-primary);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s var(--ease-out-expo);
+    }
+
+    .nav-btn.active::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .lang-toggle {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      padding: 0.32rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .lang-toggle:hover {
+      background: var(--text-primary);
+      color: var(--bg-void);
+    }
+
+    /* Status Telemetry Bar */
+    .telemetry-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 2.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .pulse-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-synapse);
+      box-shadow: 0 0 8px var(--accent-synapse);
+      animation: blinkDot 2.8s infinite ease-in-out;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      15% { opacity: 1; transform: scale(1.25); }
+      35% { opacity: 0.35; transform: scale(0.95); }
+      52% { opacity: 0.95; transform: scale(1.15); }
+    }
+
+    /* Main Content Sections */
+    main {
+      flex: 1;
+      padding: 3.5rem 2.5rem 5rem;
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeSlideIn 0.65s var(--ease-out-expo) forwards;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 1.5rem;
+      margin-bottom: 3rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--accent-synapse);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.8vw, 3.1rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      max-width: 440px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    /* WORKS GRID */
+    .filter-bar {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 2.2rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      padding: 0.4rem 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem;
+    }
+
+    .work-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: border-color 0.4s ease, transform 0.5s var(--ease-out-expo);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .work-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+    }
+
+    .work-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #090a0f;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .work-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(25%) contrast(1.06);
+      transition: transform 0.8s var(--ease-out-expo), filter 0.5s ease;
+    }
+
+    .work-card:hover .work-thumb img {
+      transform: scale(1.04);
+      filter: grayscale(0%) contrast(1.08);
+    }
+
+    .work-overlay-badge {
+      position: absolute;
+      top: 0.9rem;
+      left: 0.9rem;
+      background: rgba(4, 4, 6, 0.78);
+      border: 1px solid var(--border-hairline);
+      padding: 0.25rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .work-play-hint {
+      position: absolute;
+      bottom: 0.9rem;
+      right: 0.9rem;
+      background: rgba(4, 4, 6, 0.82);
+      border: 1px solid var(--border-strong);
+      padding: 0.3rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.35s var(--ease-out-expo);
+    }
+
+    .work-card:hover .work-play-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .work-body {
+      padding: 1.5rem 1.75rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .work-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.55rem;
+    }
+
+    .work-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 400;
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+
+    .work-summary {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* RESEARCH LIST */
+    .research-list {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .research-item {
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 1.85rem 1.2rem;
+      background: rgba(6, 7, 10, 0.45);
+      transition: background 0.3s ease;
+    }
+
+    .research-item:hover {
+      background: var(--bg-surface);
+    }
+
+    .research-top {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 1.5rem;
+      align-items: baseline;
+      cursor: pointer;
+    }
+
+    .research-year {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-synapse);
+    }
+
+    .research-title {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 400;
+      line-height: 1.4;
+      margin-bottom: 0.4rem;
+    }
+
+    .research-venue {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .research-toggle {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+      padding: 0.3rem 0.7rem;
+      white-space: nowrap;
+    }
+
+    .research-abstract {
+      display: none;
+      margin-top: 1.3rem;
+      padding-top: 1.3rem;
+      padding-left: calc(110px + 1.5rem);
+      border-top: 1px dashed var(--border-hairline);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      max-width: 920px;
+    }
+
+    .research-item.open .research-abstract {
+      display: block;
+    }
+
+    .research-links {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .research-link {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 2px;
+    }
+
+    /* ABOUT LAYOUT (Architectural Editorial) */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    .about-sidebar {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 1.75rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .portrait-box {
+      aspect-ratio: 4 / 5;
+      background: #0a0b10;
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .portrait-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.1);
+    }
+
+    .spec-list {
+      list-style: none;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .spec-list li {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+    }
+
+    .spec-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+
+    .about-main {
+      background: rgba(6, 7, 10, 0.52);
+      border: 1px solid var(--border-hairline);
+      padding: 2.5rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .statement-text {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      line-height: 1.85;
+      color: var(--text-primary);
+      margin-bottom: 2.8rem;
+      padding-bottom: 2.2rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .cv-block {
+      margin-bottom: 2.5rem;
+    }
+
+    .cv-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .cv-heading {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      color: var(--accent-synapse);
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    .cv-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 1.2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.86rem;
+    }
+
+    .cv-period {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    /* CONTACT */
+    .contact-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 3rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .contact-lead {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-channels {
+      list-style: none;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .contact-channels li {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+
+    .contact-channels a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-field label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .form-field input, .form-field textarea {
+      background: rgba(4, 4, 6, 0.75);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      padding: 0.8rem 1rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+
+    .form-field input:focus, .form-field textarea:focus {
+      border-color: var(--accent-synapse);
+    }
+
+    .submit-btn {
+      align-self: flex-start;
+      background: var(--text-primary);
+      color: var(--bg-void);
+      border: none;
+      padding: 0.8rem 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.85;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 2, 4, 0.88);
+      backdrop-filter: blur(16px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #08090d;
+      border: 1px solid var(--border-strong);
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2.2rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.4rem;
+      right: 1.6rem;
+      background: none;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+
+    .modal-media {
+      aspect-ratio: 16 / 9;
+      background: #000;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .modal-media iframe, .modal-media img {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: cover;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      .works-grid, .about-grid, .contact-panel {
+        grid-template-columns: 1fr;
+      }
+      .research-top {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+      }
+      .research-abstract {
+        padding-left: 0;
+      }
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.8rem;
+      }
+      .section-desc {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.1rem 1.25rem;
+      }
+      .nav-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.8rem;
+      }
+      nav {
+        gap: 1rem;
+      }
+      main, .telemetry-bar, footer {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Generative Neural Firing & Blink Canvas -->
+  <canvas id="neural-canvas"></canvas>
+  <div class="vignette-overlay"></div>
+
+  <div class="layout-shell">
+    <header>
+      <div class="brand" onclick="switchSection('works')">
+        <span class="brand-name" id="brand-name">YOUR NAME</span>
+        <span class="brand-sub" id="brand-sub">FILM / COGNITIVE SCIENCE / VISUAL ART</span>
+      </div>
+      <div class="nav-group">
+        <nav>
+          <button class="nav-btn active" data-target="works" onclick="switchSection('works')">Works</button>
+          <button class="nav-btn" data-target="research" onclick="switchSection('research')">Research</button>
+          <button class="nav-btn" data-target="about" onclick="switchSection('about')">About</button>
+          <button class="nav-btn" data-target="contact" onclick="switchSection('contact')">Contact</button>
+        </nav>
+        <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()">EN / JP</button>
+      </div>
+    </header>
+
+    <div class="telemetry-bar">
+      <div class="pulse-indicator">
+        <span class="pulse-dot"></span>
+        <span id="neural-status">SYNAPTIC FIELD // SPONTANEOUS FIRING ACTIVE</span>
+      </div>
+      <div id="coord-display">FIRING RATE: 14.2 Hz // BURST: IDLE</div>
+    </div>
+
+    <main>
+      <!-- WORKS SECTION -->
+      <section id="section-works" class="section-view active">
+        <div class="section-header">
+          <div>
+            <span class="section-index">01 // SELECTED WORKS</span>
+            <h1 class="section-title" data-i18n="worksHeading">Works & Moving Image</h1>
+          </div>
+          <p class="section-desc" data-i18n="worksDesc">
+            映像制作、実験的ドキュメンタリー、視覚認知をテーマにしたメディアアート作品群。
+          </p>
+        </div>
+
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-chip active" data-filter="all" onclick="filterWorks('all')">ALL</button>
+          <button class="filter-chip" data-filter="film" onclick="filterWorks('film')">FILM / DOCUMENTARY</button>
+          <button class="filter-chip" data-filter="art" onclick="filterWorks('art')">MEDIA ART / ANIMATION</button>
+        </div>
+
+        <div class="works-grid" id="works-grid"></div>
+      </section>
+
+      <!-- RESEARCH SECTION -->
+      <section id="section-research" class="section-view">
+        <div class="section-header">
+          <div>
+            <span class="section-index">02 // PUBLICATIONS & INQUIRY</span>
+            <h1 class="section-title" data-i18n="researchHeading">Research & Papers</h1>
+          </div>
+          <p class="section-desc" data-i18n="researchDesc">
+            視知覚・経験美学・映像モンタージュにおける意味推論に関する実証研究および学会発表。
+          </p>
+        </div>
+
+        <div class="research-list" id="research-list"></div>
+      </section>
+
+      <!-- ABOUT SECTION -->
+      <section id="section-about" class="section-view">
+        <div class="section-header">
+          <div>
+            <span class="section-index">03 // BIOGRAPHY & ARCHIVE</span>
+            <h1 class="section-title" data-i18n="aboutHeading">Profile & Chronology</h1>
+          </div>
+          <p class="section-desc" data-i18n="aboutDesc">
+            認知科学の実証的アプローチと映像表現を横断する制作・研究活動の記録。
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <aside class="about-sidebar">
+            <div class="portrait-box">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80" alt="Portrait" />
+            </div>
+            <ul class="spec-list" id="spec-list"></ul>
+          </aside>
+
+          <div class="about-main">
+            <p class="statement-text" id="about-statement"></p>
+            <div id="cv-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT SECTION -->
+      <section id="section-contact" class="section-view">
+        <div class="section-header">
+          <div>
+            <span class="section-index">04 // TRANSMISSION</span>
+            <h1 class="section-title" data-i18n="contactHeading">Contact</h1>
+          </div>
+          <p class="section-desc" data-i18n="contactDesc">
+            映像制作・展示のご依頼、共同研究、登壇に関するお問い合わせ。
+          </p>
+        </div>
+
+        <div class="contact-panel">
+          <div>
+            <p class="contact-lead" id="contact-lead"></p>
+            <ul class="contact-channels">
+              <li>
+                <span>EMAIL</span>
+                <a href="mailto:hello@example.com">hello@example.com</a>
+              </li>
+              <li>
+                <span>VIMEO / YOUTUBE</span>
+                <a href="#" target="_blank">@yourhandle</a>
+              </li>
+              <li>
+                <span>RESEARCHGATE / ORCID</span>
+                <a href="#" target="_blank">0000-0000-0000-0000</a>
+              </li>
+              <li>
+                <span>GITHUB</span>
+                <a href="#" target="_blank">github.com/yourname</a>
+              </li>
+            </ul>
+          </div>
+
+          <form class="contact-form" onsubmit="handleContactSubmit(event)">
+            <div class="form-field">
+              <label data-i18n="formName">Name / Affiliation</label>
+              <input type="text" required placeholder="Jane Doe / University or Studio" />
+            </div>
+            <div class="form-field">
+              <label data-i18n="formEmail">Email Address</label>
+              <input type="email" required placeholder="name@domain.com" />
+            </div>
+            <div class="form-field">
+              <label data-i18n="formMessage">Message</label>
+              <textarea rows="5" required placeholder="..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn" data-i18n="formSend">Send Message</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>&copy; 2026 YOUR NAME. ALL RIGHTS RESERVED.</span>
+      <span>NEURAL VISUAL ARCHITECTURE // 60FPS</span>
+    </footer>
+  </div>
+
+  <!-- WORK DETAIL MODAL -->
+  <div class="modal-backdrop" id="work-modal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">ESC / CLOSE</button>
+      <span class="section-index" id="modal-category">FILM</span>
+      <h2 class="section-title" id="modal-title" style="font-size: 2rem;"></h2>
+      <p style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.4rem;" id="modal-meta"></p>
+      <div class="modal-media" id="modal-media"></div>
+      <p id="modal-desc" style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.85;"></p>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PORTFOLIO CONTENT DATA (ここを編集してご自身の作品・経歴に差し替えてください)
+       ========================================================================= */
+    const SITE_DATA = {
+      name: { jp: "YOUR NAME", en: "YOUR NAME" },
+      sub: {
+        jp: "映像作家 / 認知科学・視覚知覚研究",
+        en: "FILMMAKER / COGNITIVE SCIENCE & VISUAL PERCEPTION"
+      },
+      ui: {
+        worksHeading: { jp: "Works & Moving Image", en: "Works & Moving Image" },
+        worksDesc: {
+          jp: "映像制作、ドキュメンタリー、視覚認知とメディア美学をテーマにした作品アーカイブ。",
+          en: "Selected films, experimental documentaries, and moving-image installations exploring visual perception."
+        },
+        researchHeading: { jp: "Research & Publications", en: "Research & Publications" },
+        researchDesc: {
+          jp: "経験美学、映像モンタージュにおける意味推論、視線計測を用いた実証研究の記録。",
+          en: "Empirical studies in aesthetics, semantic inference in film montage, and eye-tracking experiments."
+        },
+        aboutHeading: { jp: "Profile & Chronology", en: "Profile & Chronology" },
+        aboutDesc: {
+          jp: "科学的探究と映画的表現の境界を横断するプロフィールおよび経歴・受賞歴。",
+          en: "Biography, academic background, exhibitions, and awards across science and cinema."
+        },
+        contactHeading: { jp: "Contact", en: "Contact" },
+        contactDesc: {
+          jp: "作品上映・展示、映像制作、共同研究に関するご連絡はこちらよりお送りください。",
+          en: "For film screenings, exhibitions, commissions, or academic collaborations."
+        },
+        formName: { jp: "お名前 / ご所属", en: "Name / Affiliation" },
+        formEmail: { jp: "メールアドレス", en: "Email Address" },
+        formMessage: { jp: "お問い合わせ内容", en: "Message" },
+        formSend: { jp: "送信する", en: "Send Message" }
+      },
+      works: [
+        {
+          id: "w1",
+          category: "art",
+          year: "2026",
+          duration: "14:20",
+          title: {
+            jp: "Unstruck Iron / 叩かれざる鉄（仮）",
+            en: "Unstruck Iron (Working Title)"
+          },
+          role: {
+            jp: "監督・脚本・アニメーション",
+            en: "Director, Writer, Animation"
+          },
+          thumb: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80",
+          embedUrl: "", // YouTubeやVimeoの埋め込みURLを入れるとモーダル内で再生されます
+          summary: {
+            jp: "摩擦の少ないデジタル環境が人間の対人レジリエンスに与える影響を考察するスペキュラティブ・アニメーション＆ドキュメンタリー。",
+            en: "A speculative animation and documentary examining how low-friction digital environments reshape human interpersonal resilience."
+          },
+          detail: {
+            jp: "AIエージェントとの対話によって最適化された日常の中で、人が「予測不能な他者との摩擦」をいかに喪失し、再獲得するのかを描くハイブリッド映像作品。実写インタビューとジェネレーティブ映像表現を交差させて構成。",
+            en: "Blending documentary interviews with generative animation, this work investigates how algorithmic comfort alters our capacity to navigate interpersonal friction."
+          }
+        },
+        {
+          id: "w2",
+          category: "film",
+          year: "2026",
+          duration: "18:00",
+          title: {
+            jp: "Residue of Gaze / 視線の残響",
+            en: "Residue of Gaze"
+          },
+          role: {
+            jp: "映像制作・インスタレーション",
+            en: "Film & Spatial Installation"
+          },
+          thumb: "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1200&q=80",
+          embedUrl: "",
+          summary: {
+            jp: "時間を閉じ込めた空間での映像インスタレーションと、鑑賞者の解釈プロセスを巡る記録。",
+            en: "Site-specific moving-image installation exploring architectural memory and viewer interpretation."
+          },
+          detail: {
+            jp: "長年閉ざされていた日本家屋の内部にプロジェクションを行い、光と音の断片から鑑賞者が物語を再構築する認知プロセスを対話とともに記録したプロジェクト。",
+            en: "Projected inside a long-closed residence, examining how viewers construct narrative meaning from fragmented audiovisual cues."
+          }
+        },
+        {
+          id: "w3",
+          category: "film",
+          year: "2025",
+          duration: "11:45",
+          title: {
+            jp: "Montage & Inference / モンタージュの余白",
+            en: "Montage & Inference"
+          },
+          role: {
+            jp: "監督・編集・音響設計",
+            en: "Director, Editor, Sound Design"
+          },
+          thumb: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80",
+          embedUrl: "",
+          summary: {
+            jp: "異なるショットの接合が生む意味の飛躍と、鑑賞者の認知的負荷を可視化する実験短編。",
+            en: "An experimental short film investigating semantic leaps across cuts and cognitive effort in cinema."
+          },
+          detail: {
+            jp: "24fpsのフィルム的な時間軸の上で、意図的な編集の省略（エリプシス）が観客の記憶定着と美的評価にどのような変化をもたらすかを探求した映像試論。",
+            en: "A visual essay testing how deliberate narrative ellipsis shapes aesthetic evaluation and memory."
+          }
+        },
+        {
+          id: "w4",
+          category: "art",
+          year: "2024",
+          duration: "06:30",
+          title: {
+            jp: "Synaptic Threshold / 神経閾値の風景",
+            en: "Synaptic Threshold"
+          },
+          role: {
+            jp: "ビジュアル・プログラミング / 演出",
+            en: "Visual Programming & Direction"
+          },
+          thumb: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80",
+          embedUrl: "",
+          summary: {
+            jp: "暗順応と閃光の瞬間をテーマにしたオーディオビジュアル・ピース。",
+            en: "An audiovisual piece exploring dark adaptation and momentary perceptual flashes."
+          },
+          detail: {
+            jp: "網膜と視覚野が微弱な光刺激を捉える閾値（スレッショルド）の揺らぎを、ノイズとパルス光による空間映像として再構成。",
+            en: "Translating threshold phenomena in human visual perception into rhythmic pulses of light and sub-bass."
+          }
+        }
+      ],
+      research: [
+        {
+          year: "2026",
+          title: {
+            jp: "映像シークエンスの精緻化と美的評価における認知的努力の関係",
+            en: "The Relationship Between Effort and Aesthetic Evaluation: A Study on the Elaboration of Video Sequences"
+          },
+          venue: {
+            jp: "修士論文 / 認知科学・経験美学領域",
+            en: "Master's Thesis / Cognitive Science & Empirical Aesthetics"
+          },
+          abstract: {
+            jp: "本研究では、映像編集における情報の精緻化（elaboration）と物語的省略が、鑑賞者の認知的努力および美的評価に与える影響を実証的に検証した。実験の結果、適度な推論負荷を伴うモンタージュ構造が、単なる受動的視聴よりも高い美的満足度と深い意味理解を引き起こすことが示された。",
+            en: "This study empirically examines how narrative elaboration and ellipsis in video sequences modulate viewers' cognitive effort and aesthetic evaluation, demonstrating that moderate inferential demand enhances aesthetic appreciation."
+          },
+          links: [
+            { label: "ABSTRACT PDF", url: "#" },
+            { label: "DATA / CODE", url: "#" }
+          ]
+        },
+        {
+          year: "2026",
+          title: {
+            jp: "多言語字幕視聴における言語習熟度と視線配分の実証分析",
+            en: "Eye-Tracking Analysis of Subtitle Comprehension Across Language Proficiency Groups"
+          },
+          venue: {
+            jp: "実験心理・視覚認知プロジェクト（N=40）",
+            en: "Empirical Visual Cognition Study (N=40)"
+          },
+          abstract: {
+            jp: "日本語・英語の習熟度が異なる3群（計40名）を対象に、映像視聴中の視線計測（アイトラッキング）を実施。字幕領域と映像主体領域への注視時間・サッカード頻度の差異から、マルチモーダル情報統合のメカニズムを解析した。",
+            en: "Using eye-tracking across three proficiency groups (N=40), we analyzed gaze allocation between subtitles and visual action to model multimodal comprehension dynamics."
+          },
+          links: [
+            { label: "PREPRINT", url: "#" }
+          ]
+        },
+        {
+          year: "2025",
+          title: {
+            jp: "動画モンタージュにおけるトップダウン文脈変調と意味推論",
+            en: "Top-Down Contextual Modulation and Semantic Inference in Moving-Image Montage"
+          },
+          venue: {
+            jp: "国際学会発表（LaICL 2025, Portugal）",
+            en: "Conference Presentation — LaICL 2025, Portugal"
+          },
+          abstract: {
+            jp: "事前に提示される文脈フレームが、連続する映像ショット間の因果推論および情動評価をどのように変調させるかについて行動実験と質的分析から報告。",
+            en: "Investigating how prior contextual framing modulates causal inference and affective judgment across sequential film shots."
+          },
+          links: [
+            { label: "CONFERENCE PAPER", url: "#" }
+          ]
+        }
+      ],
+      about: {
+        statement: {
+          jp: "映像表現と認知科学の交差点に立ち、「人は動くイメージからいかにして意味と美を見出すのか」を探究しています。映画制作・ドキュメンタリーの実践と、視線計測や行動実験による実証的アプローチを往復しながら、知覚の閾値に触れる作品と研究を制作しています。",
+          en: "Working at the intersection of cinema and cognitive science, I investigate how human minds construct meaning and aesthetic value from moving images—bridging empirical perception research with documentary and experimental filmmaking."
+        },
+        specs: [
+          { label: "BASE", value: { jp: "福岡 / ウィーン（2027年〜予定）", en: "Fukuoka, JP / Vienna, AT (2027–)" } },
+          { label: "DISCIPLINES", value: { jp: "映像制作・経験美学・視覚認知科学", en: "Filmmaking, Empirical Aesthetics, Visual Cognition" } },
+          { label: "TOOLS", value: { jp: "DaVinci Resolve, Final Cut Pro, Python, PsychoPy", en: "DaVinci Resolve, Final Cut Pro, Python, PsychoPy" } },
+          { label: "LANGUAGES", value: { jp: "日本語 / English", en: "Japanese / English" } }
+        ],
+        cv: [
+          {
+            heading: { jp: "EDUCATION / ACADEMIC", en: "EDUCATION / ACADEMIC" },
+            items: [
+              { period: "2026.04 —", text: { jp: "博士後期課程 在籍（認知科学・視覚知覚研究）", en: "Ph.D. Student in Cognitive Science & Visual Perception" } },
+              { period: "2024.04 — 2026.03", text: { jp: "修士課程 修了（システム生命科学・経験美学）", en: "M.S. in Systems Life Sciences (Empirical Aesthetics)" } },
+              { period: "2022.01 — 2023.01", text: { jp: "University of Bristol 留学（Department of Art – Film and TV）", en: "Visiting Student, Dept. of Art – Film and TV, University of Bristol, UK" } }
+            ]
+          },
+          {
+            heading: { jp: "EXHIBITIONS & SELECTED ACTIVITIES", en: "EXHIBITIONS & SELECTED ACTIVITIES" },
+            items: [
+              { period: "2026.06 — 10", text: { jp: "Minamiku Art Next Collection 2026 出展（福岡）", en: "Exhibiting Artist, Minamiku Art Next Collection 2026, Fukuoka" } },
+              { period: "2026.04", text: { jp: "サイトスペシフィック映像展示（福島）", en: "Site-Specific Moving-Image Exhibition, Fukushima" } },
+              { period: "2025.11", text: { jp: "LaICL 国際学会 研究発表（ポルトガル）", en: "Presenter, LaICL Conference, Portugal" } }
+            ]
+          }
+        ]
+      },
+      contact: {
+        lead: {
+          jp: "映像作品の制作・上映、インスタレーション展示、または視覚認知・経験美学に関する共同研究のご相談をお待ちしております。",
+          en: "Available for film commissions, gallery exhibitions, and interdisciplinary research collaborations."
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. UI STATE & RENDERING LOGIC
+       ========================================================================= */
+    let currentLang = 'jp';
+    let currentSection = 'works';
+    let currentFilter = 'all';
+
+    function renderAll() {
+      document.getElementById('brand-name').textContent = SITE_DATA.name[currentLang];
+      document.getElementById('brand-sub').textContent = SITE_DATA.sub[currentLang];
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (SITE_DATA.ui[key]) {
+          el.textContent = SITE_DATA.ui[key][currentLang];
+        }
+      });
+
+      renderWorks();
+      renderResearch();
+      renderAbout();
+      document.getElementById('contact-lead').textContent = SITE_DATA.contact.lead[currentLang];
+    }
+
+    function renderWorks() {
+      const grid = document.getElementById('works-grid');
+      const filtered = currentFilter === 'all'
+        ? SITE_DATA.works
+        : SITE_DATA.works.filter(w => w.category === currentFilter);
+
+      grid.innerHTML = filtered.map(work => `
+        <article class="work-card" onclick="openWorkModal('${work.id}')">
+          <div class="work-thumb">
+            <img src="${work.thumb}" alt="${work.title[currentLang]}" loading="lazy" />
+            <span class="work-overlay-badge">${work.category.toUpperCase()} // ${work.year}</span>
+            <span class="work-play-hint">VIEW PROJECT &rarr;</span>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="work-meta">
+                <span>${work.role[currentLang]}</span>
+                <span>${work.duration}</span>
+              </div>
+              <h3 class="work-title">${work.title[currentLang]}</h3>
+            </div>
+            <p class="work-summary">${work.summary[currentLang]}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterWorks(cat) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === cat);
+      });
+      renderWorks();
+    }
+
+    function renderResearch() {
+      const list = document.getElementById('research-list');
+      list.innerHTML = SITE_DATA.research.map((item, idx) => `
+        <div class="research-item" id="res-${idx}">
+          <div class="research-top" onclick="toggleAbstract(${idx})">
+            <span class="research-year">${item.year}</span>
+            <div>
+              <h3 class="research-title">${item.title[currentLang]}</h3>
+              <p class="research-venue">${item.venue[currentLang]}</p>
+            </div>
+            <span class="research-toggle">+ ABSTRACT</span>
+          </div>
+          <div class="research-abstract">
+            <p>${item.abstract[currentLang]}</p>
+            <div class="research-links">
+              ${item.links.map(l => `<a class="research-link" href="${l.url}" target="_blank">${l.label} &nearr;</a>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAbstract(idx) {
+      const el = document.getElementById(`res-${idx}`);
+      el.classList.toggle('open');
+      const btn = el.querySelector('.research-toggle');
+      btn.textContent = el.classList.contains('open') ? '− CLOSE' : '+ ABSTRACT';
+    }
+
+    function renderAbout() {
+      document.getElementById('about-statement').textContent = SITE_DATA.about.statement[currentLang];
+
+      document.getElementById('spec-list').innerHTML = SITE_DATA.about.specs.map(s => `
+        <li>
+          <span class="spec-label">${s.label}</span>
+          <span>${s.value[currentLang]}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('cv-container').innerHTML = SITE_DATA.about.cv.map(block => `
+        <div class="cv-block">
+          <h4 class="cv-heading">${block.heading[currentLang]}</h4>
+          ${block.items.map(row => `
+            <div class="cv-row">
+              <span class="cv-period">${row.period}</span>
+              <span>${row.text[currentLang]}</span>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function switchSection(target) {
+      currentSection = target;
+      document.querySelectorAll('.section-view').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `section-${target}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === target);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Trigger a subtle neural cascade burst on section transition
+      if (window.triggerNeuralCascade) {
+        window.triggerNeuralCascade(target);
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'jp' ? 'en' : 'jp';
+      renderAll();
+    }
+
+    function openWorkModal(id) {
+      const work = SITE_DATA.works.find(w => w.id === id);
+      if (!work) return;
+
+      document.getElementById('modal-category').textContent = `${work.category.toUpperCase()} // ${work.year}`;
+      document.getElementById('modal-title').textContent = work.title[currentLang];
+      document.getElementById('modal-meta').textContent = `${work.role[currentLang]} — DURATION ${work.duration}`;
+      document.getElementById('modal-desc').textContent = work.detail[currentLang];
+
+      const mediaBox = document.getElementById('modal-media');
+      if (work.embedUrl) {
+        mediaBox.innerHTML = `<iframe src="${work.embedUrl}" allowfullscreen></iframe>`;
+      } else {
+        mediaBox.innerHTML = `<img src="${work.thumb}" alt="${work.title[currentLang]}" />`;
+      }
+
+      document.getElementById('work-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('work-modal').classList.remove('open');
+      document.getElementById('modal-media').innerHTML = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      alert(currentLang === 'jp'
+        ? 'お問い合わせを受け付けました（※実際の送信にはFormspree等のフォームURLを設定してください）。'
+        : 'Message received. (Connect a form endpoint such as Formspree for live delivery.)');
+      e.target.reset();
+    }
+
+    /* =========================================================================
+       3. NEURON FIRING & RANDOM BLINK GENERATIVE ENGINE (Canvas 2D)
+       ========================================================================= */
+    (function initNeuralEngine() {
+      const canvas = document.getElementById('neural-canvas');
+      const ctx = canvas.getContext('2d');
+      const telemetryEl = document.getElementById('coord-display');
+
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      const mouse = { x: -9999, y: -9999, active: false };
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        buildNetwork();
+      });
+
+      window.addEventListener('mousemove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
+
+      window.addEventListener('mouseleave', () => {
+        mouse.active = false;
+      });
+
+      // Mode profiles per tab
+      const MODE_CONFIG = {
+        works:    { spontaneousRate: 0.016, blinkRate: 0.022, hue: [198, 215], speed: 0.022 },
+        research: { spontaneousRate: 0.032, blinkRate: 0.035, hue: [190, 230], speed: 0.030 },
+        about:    { spontaneousRate: 0.010, blinkRate: 0.015, hue: [205, 42],  speed: 0.016 },
+        contact:  { spontaneousRate: 0.020, blinkRate: 0.026, hue: [195, 45],  speed: 0.025 }
+      };
+
+      let neurons = [];
+      let synapses = [];
+      let actionPotentials = [];
+      let randomBlinks = [];
+
+      class Neuron {
+        constructor(x, y, z) {
+          this.baseX = x;
+          this.baseY = y;
+          this.x = x;
+          this.y = y;
+          this.z = z; // depth 0.35 .. 1.0
+          this.phase = Math.random() * Math.PI * 2;
+          this.driftSpeed = 0.0004 + Math.random() * 0.0005;
+          this.radius = (1.3 + Math.random() * 1.9) * z;
+          this.charge = 0;       // 0..1 excitation glow
+          this.refractory = 0;   // cooldown frames
+          this.neighbors = [];
+          this.dendrites = this.generateDendrites();
+        }
+
+        generateDendrites() {
+          const branches = [];
+          const count = 2 + Math.floor(Math.random() * 3);
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const len = (14 + Math.random() * 24) * this.z;
+            branches.push({
+              angle,
+              len,
+              bend: (Math.random() - 0.5) * 0.8
+            });
+          }
+          return branches;
+        }
+
+        fire(intensity = 1.0, cascadeDepth = 0) {
+          if (this.refractory > 0) return;
+          this.charge = Math.min(1.35, this.charge + intensity);
+          this.refractory = 42;
+
+          // Spawn a sharp perceptual blink when firing strongly
+          if (intensity > 0.85 && Math.random() < 0.65) {
+            spawnBlink(this.x, this.y, this.z, intensity);
+          }
+
+          // Propagate action potentials along outgoing synapses
+          if (cascadeDepth < 3) {
+            this.neighbors.forEach(edge => {
+              if (Math.random() < 0.62) {
+                actionPotentials.push({
+                  from: this,
+                  to: edge.target,
+                  ctrlX: edge.ctrlX,
+                  ctrlY: edge.ctrlY,
+                  progress: 0,
+                  speed: (0.016 + Math.random() * 0.018) * (MODE_CONFIG[currentSection]?.speed * 45 || 1),
+                  intensity: intensity * 0.84,
+                  cascadeDepth: cascadeDepth + 1
+                });
+              }
+            });
+          }
+        }
+
+        update(time) {
+          // Organic slow floating drift
+          this.x = this.baseX + Math.sin(time * this.driftSpeed + this.phase) * 18 * this.z;
+          this.y = this.baseY + Math.cos(time * this.driftSpeed * 0.85 + this.phase) * 16 * this.z;
+
+          // Mouse proximity excitation
+          if (mouse.active) {
+            const dx = mouse.x - this.x;
+            const dy = mouse.y - this.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 150) {
+              const pull = (1 - dist / 150);
+              this.x += dx * pull * 0.06;
+              this.y += dy * pull * 0.06;
+              if (pull > 0.55 && this.refractory === 0 && Math.random() < 0.08) {
+                this.fire(0.95, 0);
+              }
+            }
+          }
+
+          if (this.charge > 0) {
+            this.charge *= 0.92;
+            if (this.charge < 0.01) this.charge = 0;
+          }
+          if (this.refractory > 0) {
+            this.refractory--;
+          }
+        }
+
+        draw() {
+          const alphaBase = (0.14 + this.z * 0.16) + this.charge * 0.72;
+
+          // Subtle dendritic arborization around soma
+          ctx.strokeStyle = `rgba(145, 200, 245, ${alphaBase * 0.28})`;
+          ctx.lineWidth = 0.55 * this.z;
+          this.dendrites.forEach(d => {
+            const mx = this.x + Math.cos(d.angle + d.bend) * (d.len * 0.55);
+            const my = this.y + Math.sin(d.angle + d.bend) * (d.len * 0.55);
+            const ex = this.x + Math.cos(d.angle) * d.len;
+            const ey = this.y + Math.sin(d.angle) * d.len;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.quadraticCurveTo(mx, my, ex, ey);
+            ctx.stroke();
+          });
+
+          // Soma glow halo when firing
+          if (this.charge > 0.04) {
+            const haloRadius = this.radius * (4.5 + this.charge * 7.5);
+            const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, haloRadius);
+            grad.addColorStop(0, `rgba(220, 244, 255, ${Math.min(0.85, this.charge * 0.65)})`);
+            grad.addColorStop(0.4, `rgba(110, 195, 255, ${this.charge * 0.24})`);
+            grad.addColorStop(1, 'rgba(110, 195, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, haloRadius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Neuron cell body (Soma)
+          ctx.fillStyle = this.charge > 0.15
+            ? `rgba(245, 250, 255, ${Math.min(1, alphaBase + 0.2)})`
+            : `rgba(165, 190, 220, ${alphaBase})`;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius * (1 + this.charge * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Random perceptual blink (momentary flash / glint in dark visual field)
+      function spawnBlink(x, y, z = 0.8, strength = 1.0) {
+        randomBlinks.push({
+          x,
+          y,
+          z,
+          life: 0,
+          maxLife: 18 + Math.floor(Math.random() * 18), // brief, crisp blink
+          maxRadius: (18 + Math.random() * 28) * z * strength,
+          isWarm: Math.random() < 0.22 // occasional warm gold retinal spark
+        });
+      }
+
+      function buildNetwork() {
+        neurons = [];
+        synapses = [];
+        actionPotentials = [];
+        randomBlinks = [];
+
+        const area = width * height;
+        const count = Math.min(115, Math.max(48, Math.floor(area / 14500)));
+
+        for (let i = 0; i < count; i++) {
+          const x = Math.random() * width;
+          const y = Math.random() * height;
+          const z = 0.38 + Math.random() * 0.62;
+          neurons.push(new Neuron(x, y, z));
+        }
+
+        const maxDist = Math.min(230, Math.max(145, width * 0.16));
+
+        for (let i = 0; i < neurons.length; i++) {
+          for (let j = i + 1; j < neurons.length; j++) {
+            const a = neurons[i];
+            const b = neurons[j];
+            const d = Math.hypot(a.baseX - b.baseX, a.baseY - b.baseY);
+            if (d < maxDist && Math.abs(a.z - b.z) < 0.35) {
+              const midX = (a.baseX + b.baseX) * 0.5 + (Math.random() - 0.5) * 36;
+              const midY = (a.baseY + b.baseY) * 0.5 + (Math.random() - 0.5) * 36;
+              const edge = { a, b, ctrlX: midX, ctrlY: midY };
+              synapses.push(edge);
+              a.neighbors.push({ target: b, ctrlX: midX, ctrlY: midY });
+              b.neighbors.push({ target: a, ctrlX: midX, ctrlY: midY });
+            }
+          }
+        }
+      }
+
+      // Quadratic Bezier point helper
+      function getQuadPoint(t, x0, y0, cx, cy, x1, y1) {
+        const inv = 1 - t;
+        return {
+          x: inv * inv * x0 + 2 * inv * t * cx + t * t * x1,
+          y: inv * inv * y0 + 2 * inv * t * cy + t * t * y1
+        };
+      }
+
+      // Expose cascade trigger for UI interactions
+      window.triggerNeuralCascade = function(mode) {
+        const bursts = mode === 'research' ? 6 : 4;
+        for (let i = 0; i < bursts; i++) {
+          const n = neurons[Math.floor(Math.random() * neurons.length)];
+          if (n) n.fire(1.15, 0);
+        }
+      };
+
+      let frame = 0;
+      function animate(time) {
+        frame++;
+        ctx.clearRect(0, 0, width, height);
+
+        const cfg = MODE_CONFIG[currentSection] || MODE_CONFIG.works;
+
+        // 1. Spontaneous neuron firing
+        if (Math.random() < cfg.spontaneousRate && neurons.length > 0) {
+          const idx = Math.floor(Math.random() * neurons.length);
+          neurons[idx].fire(0.85 + Math.random() * 0.35, 0);
+        }
+
+        // 2. Independent random micro-blinks across the dark field (retinal spontaneous noise)
+        if (Math.random() < cfg.blinkRate) {
+          spawnBlink(
+            Math.random() * width,
+            Math.random() * height,
+            0.45 + Math.random() * 0.55,
+            0.6 + Math.random() * 0.6
+          );
+        }
+
+        // Update neuron positions
+        for (let i = 0; i < neurons.length; i++) {
+          neurons[i].update(time);
+        }
+
+        // 3. Draw synaptic pathways (axons)
+        for (let i = 0; i < synapses.length; i++) {
+          const s = synapses[i];
+          const excitation = Math.max(s.a.charge, s.b.charge);
+          const alpha = 0.045 + excitation * 0.16;
+
+          ctx.strokeStyle = `rgba(130, 175, 225, ${alpha})`;
+          ctx.lineWidth = 0.5 + excitation * 0.6;
+          ctx.beginPath();
+          ctx.moveTo(s.a.x, s.a.y);
+          ctx.quadraticCurveTo(s.ctrlX, s.ctrlY, s.b.x, s.b.y);
+          ctx.stroke();
+        }
+
+        // 4. Update & draw traveling action potentials (synaptic pulses)
+        for (let i = actionPotentials.length - 1; i >= 0; i--) {
+          const ap = actionPotentials[i];
+          ap.progress += ap.speed;
+
+          if (ap.progress >= 1) {
+            ap.to.fire(ap.intensity, ap.cascadeDepth);
+            actionPotentials.splice(i, 1);
+            continue;
+          }
+
+          const pt = getQuadPoint(
+            ap.progress,
+            ap.from.x, ap.from.y,
+            ap.ctrlX, ap.ctrlY,
+            ap.to.x, ap.to.y
+          );
+
+          // Trailing tail
+          const tailT = Math.max(0, ap.progress - 0.16);
+          const tailPt = getQuadPoint(
+            tailT,
+            ap.from.x, ap.from.y,
+            ap.ctrlX, ap.ctrlY,
+            ap.to.x, ap.to.y
+          );
+
+          const trailGrad = ctx.createLinearGradient(tailPt.x, tailPt.y, pt.x, pt.y);
+          trailGrad.addColorStop(0, 'rgba(125, 211, 252, 0)');
+          trailGrad.addColorStop(1, `rgba(215, 245, 255, ${0.85 * ap.intensity})`);
+
+          ctx.strokeStyle = trailGrad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(tailPt.x, tailPt.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+
+          // Bright leading spike head
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * ap.intensity})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Draw neurons
+        for (let i = 0; i < neurons.length; i++) {
+          neurons[i].draw();
+        }
+
+        // 6. Draw random instantaneous blinks (sharp star-like anamorphic glint + soft flash)
+        for (let i = randomBlinks.length - 1; i >= 0; i--) {
+          const b = randomBlinks[i];
+          b.life++;
+          if (b.life >= b.maxLife) {
+            randomBlinks.splice(i, 1);
+            continue;
+          }
+
+          // Envelope: instant sharp attack, exponential decay (like a blink / neural spike)
+          const t = b.life / b.maxLife;
+          const env = t < 0.18 ? (t / 0.18) : Math.pow(1 - (t - 0.18) / 0.82, 2.2);
+
+          const rgb = b.isWarm ? '245, 222, 175' : '210, 240, 255';
+          const r = b.maxRadius * (0.4 + env * 0.6);
+
+          // Soft circular flash
+          const flash = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+          flash.addColorStop(0, `rgba(255, 255, 255, ${env * 0.85})`);
+          flash.addColorStop(0.25, `rgba(${rgb}, ${env * 0.35})`);
+          flash.addColorStop(1, `rgba(${rgb}, 0)`);
+
+          ctx.fillStyle = flash;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sharp horizontal & vertical anamorphic blink flare
+          ctx.strokeStyle = `rgba(255, 255, 255, ${env * 0.65})`;
+          ctx.lineWidth = 0.75;
+          const flareW = r * 1.45;
+          const flareH = r * 0.55;
+
+          ctx.beginPath();
+          ctx.moveTo(b.x - flareW, b.y);
+          ctx.lineTo(b.x + flareW, b.y);
+          ctx.moveTo(b.x, b.y - flareH);
+          ctx.lineTo(b.x, b.y + flareH);
+          ctx.stroke();
+        }
+
+        // Update telemetry readout occasionally
+        if (frame % 36 === 0 && telemetryEl) {
+          const activeSpikes = actionPotentials.length;
+          const hz = (8.4 + activeSpikes * 0.65 + (randomBlinks.length * 0.4)).toFixed(1);
+          const stateLabel = activeSpikes > 5 ? 'CASCADE BURST' : (randomBlinks.length > 1 ? 'PHOTIC BLINK' : 'BASELINE');
+          telemetryEl.textContent = `FIRING RATE: ${hz} Hz // STATE: ${stateLabel}`;
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      buildNetwork();
+      // Initial welcome firing
+      setTimeout(() => window.triggerNeuralCascade('works'), 400);
+      requestAnimationFrame(animate);
+    })();
+
+    // Initialize UI
+    renderAll();
+  </script>
+</body>
+</html>
